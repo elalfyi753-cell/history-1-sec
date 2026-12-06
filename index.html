@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>امتحان ملوك مصر الفرعونية</title>
+<style>
+:root{--bg:#f4efe3;--card:#fffdf7;--ink:#1c2541;--mute:#5d6685;--lapis:#2a4494;--gold:#e0a100;--ok:#0f9d7a;--bad:#d62839;--line:#d9cfb8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101830;--card:#1a2547;--ink:#f3eedd;--mute:#a9b2d3;--lapis:#8fb0ff;--gold:#ffc83d;--ok:#3ddbb0;--bad:#ff5a6b;--line:#33427a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic',Arial,sans-serif;line-height:1.7;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:30px;margin:8px 0;color:var(--lapis)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+.big{font-size:70px;text-align:center;line-height:1.1}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 16px;width:100%;text-align:right;margin:8px 0;font-size:17px;transition:transform .12s}
+button:hover:not(:disabled){transform:translateX(-4px)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--lapis);color:#fff;border-color:var(--lapis);text-align:center;font-weight:700}
+@media(prefers-color-scheme:dark){button.go{color:#101830}}
+.top{display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.q{font-size:21px;font-weight:700;margin:6px 0 10px}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff;animation:pop .5s}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff;animation:shake .6s}
+.msg{min-height:30px;font-weight:700;margin:6px 0}
+.hearts{letter-spacing:3px}
+.flash{position:fixed;inset:0;background:var(--bad);opacity:0;pointer-events:none;z-index:5}
+.flash.on{animation:fl .7s}
+.fall{position:fixed;top:-60px;font-size:34px;z-index:6;pointer-events:none;animation:fall 1.8s ease-in forwards}
+.mummy{position:fixed;left:50%;top:40%;font-size:100px;z-index:7;pointer-events:none;transform:translate(-50%,-50%);animation:mum 1.5s forwards}
+.shk{animation:shakeB .6s}
+.hide{display:none}
+@keyframes shake{20%{transform:translateX(14px)}40%{transform:translateX(-14px)}60%{transform:translateX(9px)}80%{transform:translateX(-9px)}}
+@keyframes shakeB{10%{transform:translate(-12px,6px) rotate(-1deg)}30%{transform:translate(12px,-6px) rotate(1deg)}50%{transform:translate(-10px,4px)}70%{transform:translate(8px,-4px)}90%{transform:translate(-4px,2px)}}
+@keyframes fl{0%{opacity:.55}100%{opacity:0}}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@keyframes mum{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.3) rotate(10deg);opacity:1}70%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-90%) scale(.6);opacity:0}}
+@keyframes pop{40%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="flash" id="fl"></div>
+<div class="wrap" id="app">
+ <div id="start" class="card">
+  <div class="big">&#128081;</div>
+  <h1>امتحان ملوك مصر الفرعونية</h1>
+  <p>٣٠ سؤال من كتاب الأضواء (الدرس الأول &ndash; الوحدة الثانية). معاك ٣ أرواح، كل إجابة غلط بتخسّرك روح، وبتتحاسب بالمومياء!</p>
+  <button class="go" id="b0">ابدأ الامتحان</button>
+ </div>
+ <div id="quiz" class="card hide">
+  <div class="top"><span id="cnt"></span><span class="hearts" id="hr"></span><span id="sc"></span></div>
+  <div class="bar"><i id="pg"></i></div>
+  <div class="q" id="qt"></div>
+  <div id="ops"></div>
+  <div class="msg" id="ms"></div>
+  <button class="go hide" id="nx">السؤال اللي بعده</button>
+ </div>
+ <div id="end" class="card hide"></div>
+</div>
+<script>
+// [سؤال, الإجابة الصحيحة, غلط, غلط, غلط]
+var Q=[
+["مين الملك اللي وحّد القطرين (البحري والقبلي)؟","نعرمر (مينا)","أحمس","رمسيس الثاني","تحتمس الثالث"],
+["كام أسرة حاكمة قسّم مانيتون تاريخ مصر الفرعونية؟","٣٠ أسرة","٢٠ أسرة","٢٦ أسرة","١٨ أسرة"],
+["مانيتون جمّع الأسرات في كام دولة؟","٣ دول","دولتين","٤ دول","٥ دول"],
+["أول عاصمة موحدة لمصر؟","منف","طيبة","إثيت تاوي","أواريس"],
+["إيه السياسة اللي اتبعها ملوك العصر العتيق للربط بين الصعيد والدلتا؟","المصاهرة وازدواج الألقاب","الحروب المستمرة","زيادة الضرائب","نقل العاصمة للجنوب"],
+["العصر المعروف بعصر بناة الأهرام؟","الدولة القديمة","الدولة الوسطى","الدولة الحديثة","العصر المتأخر"],
+["الدولة القديمة انتهت بقيام؟","أول ثورة اجتماعية","حرب تحرير ضد الهكسوس","ثورة دينية","احتلال فارسي"],
+["صاحب أطول فترة حكم في التاريخ؟","بيبي الثاني","رمسيس الثاني","أحمس","أمنمحات الثالث"],
+["بيبي الثاني اعتلى العرش وعمره كام؟","٦ سنوات","١٦ سنة","١٠ سنين","٣ سنين"],
+["بيبي الثاني حكم كام سنة؟","٩٤ عامًا","٦٠ عامًا","٤٠ عامًا","٢٠ عامًا"],
+["سبب الفوضى في عصر الانتقال الأول؟","فقد الملوك السيطرة وزاد نفوذ حكام الأقاليم","غزو الهكسوس","ثورة دينية","حرب مع الحيثيين"],
+["امتناع حكام الأقاليم عن دفع الضرائب دليل على؟","استقلالهم السياسي والمالي","قوة الملك","رخاء البلاد","وحدة البلاد"],
+["العصر المعروف بعصر الرخاء الاقتصادي؟","الدولة الوسطى","الدولة القديمة","الانتقال الأول","الدولة الحديثة"],
+["مين أعاد توحيد البلاد وجعل طيبة عاصمتها؟","منتوحتب الثاني","أمنمحات الأول","أحمس","سنوسرت الثالث"],
+["مؤسس الأسرة الثانية عشرة؟","أمنمحات الأول","منتوحتب الثاني","أحمس","نعرمر"],
+["أمنمحات الأول نقل العاصمة من طيبة إلى؟","إثيت تاوي","منف","أواريس","مجدو"],
+["ليه نقل أمنمحات الأول العاصمة؟","عشان تبقى قريبة من الدلتا وفي منطقة خصبة للتوسع الزراعي","عشان يبعد عن الهكسوس","عشان يبني الأهرامات","عشان التجارة مع بونت"],
+["سنوسرت الثالث وأمنمحات الثالث اهتموا بـ؟","الري والزراعة","الحروب فقط","التجارة مع بونت","عبادة آتون"],
+["مصر سقطت في يد الهكسوس سنة؟","١٧٣٠ ق.م","١٥٧٠ ق.م","١٤٧٩ ق.م","١٢٧٤ ق.م"],
+["عاصمة الهكسوس في مصر؟","أواريس","منف","طيبة","إثيت تاوي"],
+["تل الضبعة (أواريس) موجودة في فاقوس بمحافظة؟","الشرقية","الجيزة","الفيوم","الأقصر"],
+["مين قاد أمراء طيبة في حرب طرد الهكسوس؟","أحمس","تحتمس الثالث","حور محب","إخناتون"],
+["الملكة اللي أرسلت رحلات تجارية لبلاد بونت؟","حتشبسوت","نفرتيتي","كليوباترا","تيي"],
+["معركة مجدو (١٤٧٩ ق.م) كان قائدها؟","تحتمس الثالث","رمسيس الثاني","أحمس","حور محب"],
+["تحتمس الثالث حارب في مجدو ضد؟","حلف أمراء سوريا بقيادة أمير قادش","الحيثيين","الهكسوس","الفرس"],
+["مين دعا لعبادة معبود واحد هو آتون؟","إخناتون","حور محب","تحتمس الثالث","أمنمحات الأول"],
+["مين قضى على الفوضى بعد إخناتون بإصدار القوانين والتشريعات؟","حور محب","رمسيس الثاني","أحمس","أبسماتيك الأول"],
+["رمسيس الثاني حارب الحيثيين في معركة؟","قادش (١٢٧٤ ق.م)","مجدو (١٤٧٩ ق.م)","أواريس (١٧٣٠ ق.م)","بونت (١٥٠٠ ق.م)"],
+["أشهر حكام عصر النهضة (الأسرة ٢٦)؟","أبسماتيك الأول وابنه نخاو","أحمس وتحتمس","نعرمر وبيبي","أمنمحات وسنوسرت"],
+["العصر المتأخر انتهى بالاحتلال اليوناني سنة؟","٣٣١ ق.م","١٠٩٨ ق.م","١٥٧٠ ق.م","٢٠٦٥ ق.م"]
+];
+var BAD=["أوبا! حتى الفراعنة غلطوا.. بس مش بالكثرة دي","المومياء خاب أملها فيك","ده كان أسهل من بناء هرم!","إجابتك راحت مع الهكسوس","رمسيس الثاني بيهز راسه بأسف","حتى بيبي الثاني ذاكر أكتر منك"];
+var OKM=["ممتاز! فرعون صغير","صح! آتون راضي عنك","جامد! كمّل","إجابة ملكية"];
+var $=function(i){return document.getElementById(i)};
+var qs,i,score,lives,lock;
+function sh(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+function hearts(){$('hr').textContent=new Array(lives+1).join('\u2764\uFE0F')+new Array(4-lives).join('\uD83D\uDDA4')}
+function start(){qs=sh(Q);i=0;score=0;lives=3;$('start').className='card hide';$('end').className='card hide';$('quiz').className='card';show()}
+function show(){lock=false;var q=qs[i];$('cnt').textContent='سؤال '+(i+1)+' / 30';$('sc').textContent='النقاط: '+score;hearts();$('pg').style.width=(i/30*100)+'%';$('qt').textContent=q[0];$('ms').textContent='';$('nx').className='go hide';$('nx').textContent=i==29?'شوف النتيجة':'السؤال اللي بعده';
+ var o=sh(q.slice(1)),h='';o.forEach(function(t,k){h+='<button class="opt" data-t="'+t.replace(/"/g,'&quot;')+'">'+t+'</button>'});$('ops').innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){pick(b)}})}
+function rain(e,n){for(var k=0;k<n;k++){var s=document.createElement('div');s.className='fall';s.textContent=e[k%e.length];s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(function(x){x.remove()},2800,s)}}
+function pick(b){if(lock)return;lock=true;var q=qs[i],ok=b.getAttribute('data-t')==q[1];
+ Array.prototype.forEach.call(document.querySelectorAll('.opt'),function(x){x.disabled=true;if(x.getAttribute('data-t')==q[1])x.classList.add('right')});
+ if(ok){score++;$('sc').textContent='النقاط: '+score;$('ms').style.color='var(--ok)';$('ms').textContent=OKM[Math.floor(Math.random()*OKM.length)];rain(['\u2B50','\u2728'],8)}
+ else{lives--;hearts();b.classList.remove('right');b.classList.add('wrong');$('ms').style.color='var(--bad)';$('ms').textContent=BAD[Math.floor(Math.random()*BAD.length)]+' \u2014 الصح: '+q[1];
+  var f=$('fl');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  var a=$('app');a.classList.remove('shk');void a.offsetWidth;a.classList.add('shk');
+  var m=document.createElement('div');m.className='mummy';m.textContent='\uD83E\uDDDF';document.body.appendChild(m);setTimeout(function(){m.remove()},1600);
+  rain(['\uD83D\uDC80','\uD83E\uDDDF','\uD83D\uDC0D','\uD83E\uDEA6'],14)}
+ if(lives<=0){setTimeout(function(){fin(true)},ok?0:1700);return}
+ $('nx').className='go'}
+$('nx').onclick=function(){if(i==29){fin(false)}else{i++;show()}};
+function fin(dead){$('quiz').className='card hide';var e=$('end');e.className='card';var p=Math.round(score/30*100),t,em;
+ if(dead){em='\u26B0\uFE0F';t='خلصت أرواحك! المومياء لحقتك بعد '+(i+1)+' سؤال'}else if(p>=90){em='\uD83D\uDC51';t='فرعون بجد!'}else if(p>=70){em='\uD83C\uDFFA';t='كاتب ملكي، شغل نضيف'}else if(p>=50){em='\uD83D\uDCDC';t='عدّيت، بس راجع الدولة الحديثة'}else{em='\uD83E\uDDDF';t='محتاج مراجعة قبل ما الهكسوس ييجوا'}
+ e.innerHTML='<div class="big">'+em+'</div><h1>'+t+'</h1><p style="font-size:20px">نتيجتك: <b>'+score+'</b> إجابة صح ('+p+'%)</p><button class="go" id="again">جرّب تاني</button>';$('again').onclick=start;if(!dead&&p>=70)rain(['\uD83D\uDC51','\u2B50','\uD83C\uDFFA'],24)}
+$('b0').onclick=start;
+</script></body></html>
